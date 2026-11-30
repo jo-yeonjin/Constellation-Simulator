@@ -1,0 +1,11 @@
+body{
+    margin: 0; /*브라우저 기본 여백 제거*/
+    overflow: hidden;
+    background-color: #050510;
+}
+
+#glCanvas{
+    width: 100vw;
+    height: 100vh;
+    display: block;
+}
