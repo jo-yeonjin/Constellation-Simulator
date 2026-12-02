@@ -204,6 +204,12 @@ function drawScene(){
     gl.vertexAttribPointer(constellationBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
 
     gl.drawArrays(gl.POINTS, 0, constellationStars.length);
+
+    // 별자리 선 그리기
+    gl.bindBuffer(gl.ARRAY_BUFFER, constellationLinePositionBuffer);
+    gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    gl.drawArrays(gl.LINES, 0, constellationLines.length);
 }
 
 function creatRandomStar(){
@@ -259,6 +265,21 @@ const constellationStars = [
     {x: 0.5, y: 0.2, size: 7, brightness: 0.9},
     {x: 0.2, y: -0.3, size: 5, brightness: 0.7},
 ];
+
+const constellationLines = [
+    0, 1,
+    1, 2,
+    2, 3
+];
+
+const constellationLinePositions = new Float32Array(constellationLines.length * 2);
+
+for(let i = 0; i < constellationLines.length; i++){
+    const starIndex = constellationLines[i];
+
+    constellationLinePositions[i * 2] = constellationStars[starIndex].x;
+    constellationLinePositions[i * 2 + 1] = constellationStars[starIndex].y;
+}
 
 const constellationPositions = new Float32Array(constellationStars.length * 2);
 const constellationSizes = new Float32Array(constellationStars.length);
@@ -325,6 +346,11 @@ gl.bufferData(gl.ARRAY_BUFFER, constellationBrightness, gl.STATIC_DRAW);
 const constellationBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
 gl.enableVertexAttribArray(constellationBrightnessLocation);
 gl.vertexAttribPointer(constellationBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
+
+// 별자리 선 위치 버퍼 생성
+const constellationLinePositionBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, constellationLinePositionBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, constellationLinePositions, gl.STATIC_DRAW);
 
 // 화면 크기가 변경될 때 Canvas 크기도 변경
 window.addEventListener("resize", resizeCanvas);
