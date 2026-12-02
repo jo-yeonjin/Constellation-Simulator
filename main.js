@@ -182,8 +182,82 @@ function drawScene(){
     gl.clear(gl.COLOR_BUFFER_BIT);
 
     // 별 그리기
-    gl.drawArrays(gl.POINTS, 0, 5);
+    gl.drawArrays(gl.POINTS, 0, randomStars.length);
 }
+
+function creatRandomStar(){
+
+    // 별의 랜덤 X, Y 좌표 생성
+    const x = Math.random() * 2 - 1;
+    const y = Math.random() * 2 - 1;
+
+    // 별의 랜덤 크기 생성
+    const size = Math.random() * 3 + 2;
+
+    // 별의 랜덤 밝기 생성
+    const brightness = Math.random() * 0.7 + 0.3;
+
+    // 생성한 별의 데이터 반환
+    return{
+        x: x,
+        y: y,
+        size: size,
+        brightness: brightness
+    };
+}
+
+// 랜덤 별들을 저장할 배열
+const randomStars = [];
+
+// 랜덤 별 300개 생성
+for(let i = 0; i < 300; i++){
+    // 랜덤 별 생성
+    
+    const star = creatRandomStar();
+
+    // 생성한 별을 배열에 추가
+    randomStars.push(star);
+}
+
+const randomStarPositions = new Float32Array(randomStars.length * 2);
+const randomStarSizes = new Float32Array(randomStars.length);
+const randomStarBrightness = new Float32Array(randomStars.length);
+
+// 랜덤 별 데이터를 Float32Array에 저장
+for(let i = 0; i < randomStars.length; i++){
+    randomStarPositions[i * 2] = randomStars[i].x;
+    randomStarPositions[i * 2 + 1] = randomStars[i].y;
+
+    randomStarSizes[i] = randomStars[i].size;
+    randomStarBrightness[i] = randomStars[i].brightness;
+}
+
+// 랜덤 별 위치 버퍼 생성
+const randomPositionBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, randomStarPositions, gl.STATIC_DRAW);
+
+const randomPositionLocation = gl.getAttribLocation(program, "a_position");
+gl.enableVertexAttribArray(randomPositionLocation);
+gl.vertexAttribPointer(randomPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+// 랜덤 별 크기 버퍼 생성
+const randomSizeBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, randomSizeBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, randomStarSizes, gl.STATIC_DRAW);
+
+const randomSizeLocation = gl.getAttribLocation(program, "a_size");
+gl.enableVertexAttribArray(randomSizeLocation);
+gl.vertexAttribPointer(randomSizeLocation, 1, gl.FLOAT, false, 0, 0);
+
+// 랜덤 별 밝기 버퍼 생성
+const randomBrightnessBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, randomBrightnessBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, randomStarBrightness, gl.STATIC_DRAW);
+
+const randomBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
+gl.enableVertexAttribArray(randomBrightnessLocation);
+gl.vertexAttribPointer(randomBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
 
 // 화면 크기가 변경될 때 Canvas 크기도 변경
 window.addEventListener("resize", resizeCanvas);
