@@ -181,8 +181,29 @@ function drawScene(){
     // 화면 초기화
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    // 별 그리기
+    // 랜덤 배경 별 그리기
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
+    gl.vertexAttribPointer(randomPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomSizeBuffer);
+    gl.vertexAttribPointer(randomSizeLocation, 1, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomBrightnessBuffer);
+    gl.vertexAttribPointer(randomBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
+
     gl.drawArrays(gl.POINTS, 0, randomStars.length);
+
+    // 별자리 그리기
+    gl.bindBuffer(gl.ARRAY_BUFFER, constellationPositionBuffer);
+    gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, constellationSizeBuffer);
+    gl.vertexAttribPointer(constellationSizeLocation, 1, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, constellationBrightnessBuffer);
+    gl.vertexAttribPointer(constellationBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
+
+    gl.drawArrays(gl.POINTS, 0, constellationStars.length);
 }
 
 function creatRandomStar(){
@@ -192,10 +213,10 @@ function creatRandomStar(){
     const y = Math.random() * 2 - 1;
 
     // 별의 랜덤 크기 생성
-    const size = Math.random() * 3 + 2;
+    const size = Math.random() * 4 + 1;
 
     // 별의 랜덤 밝기 생성
-    const brightness = Math.random() * 0.7 + 0.3;
+    const brightness = Math.random() * 0.8 + 0.2;
 
     // 생성한 별의 데이터 반환
     return{
@@ -232,6 +253,25 @@ for(let i = 0; i < randomStars.length; i++){
     randomStarBrightness[i] = randomStars[i].brightness;
 }
 
+const constellationStars = [
+    {x: -0.5, y: 0.3, size: 8, brightness: 1.0},
+    {x: 0.0, y: 0.6, size: 6, brightness: 0.8},
+    {x: 0.5, y: 0.2, size: 7, brightness: 0.9},
+    {x: 0.2, y: -0.3, size: 5, brightness: 0.7},
+];
+
+const constellationPositions = new Float32Array(constellationStars.length * 2);
+const constellationSizes = new Float32Array(constellationStars.length);
+const constellationBrightness = new Float32Array(constellationStars.length);
+
+// 별자리 데이터 변환
+for(let i = 0; i < constellationStars.length; i++){
+    constellationPositions[i * 2] = constellationStars[i].x;
+    constellationPositions[i * 2 + 1] = constellationStars[i].y;
+    constellationSizes[i] = constellationStars[i].size;
+    constellationBrightness[i] = constellationStars[i].brightness;
+}
+
 // 랜덤 별 위치 버퍼 생성
 const randomPositionBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
@@ -258,6 +298,33 @@ gl.bufferData(gl.ARRAY_BUFFER, randomStarBrightness, gl.STATIC_DRAW);
 const randomBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
 gl.enableVertexAttribArray(randomBrightnessLocation);
 gl.vertexAttribPointer(randomBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
+
+// 별자리 위치 버퍼 생성
+const constellationPositionBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, constellationPositionBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, constellationPositions, gl.STATIC_DRAW);
+
+const constellationPositionLocation = gl.getAttribLocation(program, "a_position");
+gl.enableVertexAttribArray(constellationPositionLocation);
+gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+// 별자리 크기 버퍼 생성
+const constellationSizeBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, constellationSizeBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, constellationSizes, gl.STATIC_DRAW);
+
+const constellationSizeLocation = gl.getAttribLocation(program, "a_size");
+gl.enableVertexAttribArray(constellationSizeLocation);
+gl.vertexAttribPointer(constellationSizeLocation, 1, gl.FLOAT, false, 0, 0);
+
+// 별자리 밝기 버퍼 생성
+const constellationBrightnessBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, constellationBrightnessBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, constellationBrightness, gl.STATIC_DRAW);
+
+const constellationBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
+gl.enableVertexAttribArray(constellationBrightnessLocation);
+gl.vertexAttribPointer(constellationBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
 
 // 화면 크기가 변경될 때 Canvas 크기도 변경
 window.addEventListener("resize", resizeCanvas);
