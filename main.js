@@ -14,11 +14,14 @@ const vertexShaderSource = `
     attribute float a_brightness;
 
     varying float v_brightness;
+    uniform vec3 u_color;
+    varying vec3 v_color;
 
     void main(){
         gl_Position = vec4(a_position, 0.0, 1.0);
         gl_PointSize = a_size;
         v_brightness = a_brightness;
+        v_color = u_color;
     }
 `;
 
@@ -27,9 +30,10 @@ const fragmentShaderSource= `
     precision mediump float;
 
     varying float v_brightness;
+    varying vec3 v_color;
 
     void main(){
-        gl_FragColor = vec4(v_brightness, v_brightness, v_brightness, 1.0);
+        gl_FragColor = vec4(v_color * v_brightness, 1.0);
     }
 `;
 
@@ -135,6 +139,9 @@ gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuffer);
 // 별 크기 데이터를 GPU에 전달
 gl.bufferData(gl.ARRAY_BUFFER, starSize, gl.STATIC_DRAW);
 
+// 셰이더의 색상 uniform 위치 가져오기
+const colorLocation = gl.getUniformLocation(program, "u_color");
+
 // a_size 위치 찾기
 const sizeLocation = gl.getAttribLocation(program, "a_size");
 
@@ -181,6 +188,8 @@ function drawScene(){
     // 화면 초기화
     gl.clear(gl.COLOR_BUFFER_BIT);
 
+    gl.uniform3f(colorLocation, 1.0, 1.0, 1.0);
+
     // 랜덤 배경 별 그리기
     gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
     gl.vertexAttribPointer(randomPositionLocation, 2, gl.FLOAT, false, 0, 0);
@@ -193,7 +202,18 @@ function drawScene(){
 
     gl.drawArrays(gl.POINTS, 0, randomStars.length);
 
+    // 별자리 선 그리기
+    gl.uniform3f(colorLocation, 0.3, 0.6, 1.0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, constellationLinePositionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, constellationLinePositions, gl.STATIC_DRAW);
+    gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
+
+    gl.drawArrays(gl.LINES, 0, constellationLines.length);
+
     // 별자리 그리기
+    gl.uniform3f(colorLocation, 1.0, 1.0, 1.0);
+
     gl.bindBuffer(gl.ARRAY_BUFFER, constellationPositionBuffer);
     gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
 
@@ -205,11 +225,6 @@ function drawScene(){
 
     gl.drawArrays(gl.POINTS, 0, constellationStars.length);
 
-    // 별자리 선 그리기
-    gl.bindBuffer(gl.ARRAY_BUFFER, constellationLinePositionBuffer);
-    gl.vertexAttribPointer(constellationPositionLocation, 2, gl.FLOAT, false, 0, 0);
-
-    gl.drawArrays(gl.LINES, 0, constellationLines.length);
 }
 
 function creatRandomStar(){
