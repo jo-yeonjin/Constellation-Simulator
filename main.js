@@ -372,3 +372,32 @@ window.addEventListener("resize", resizeCanvas);
 
 // 초기 화면 출력
 resizeCanvas();
+
+// 별과 별자리 데이터 불러오기
+async function loadStarData(){
+    try{
+        const [starResponse, constellationResponse] = await Promise.all([
+            fetch("./data/stars.json"),
+            fetch("./data/constellations.json")
+        ]);
+
+        // 파일을 정상적으로 불러왔는지 확인
+        if (!starResponse.ok || !constellationResponse.ok){
+            throw new Error("별 데이터 파일을 불러오는데 실패했습니다.");
+        }
+
+        // JSON 데이터를 JavaScript 객체로 변환
+        const stars = await starResponse.json();
+        const constellations = await constellationResponse.json();
+
+        // 데이터 확인
+        console.log("별 데이터:", stars);
+        console.log("별자리 데이터:", constellations);
+
+    } catch (error){
+        console.error("별 데이터 로드 중 오류 발생:", error);
+    }
+}
+
+// 별 데이터 로드
+loadStarData();
