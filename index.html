@@ -1,14 +1,29 @@
+
 <!DOCTYPE html>
 <html lang="ko">
     <head>
         <meta charset="UTF-8">
-        <meta name=""viewport" content="width=device-width, initial-scale="1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Constellation Simulator</title>
 
         <link rel="stylesheet" href="style.css">
     </head>
+
     <body>
+        <!-- 프로젝트 제목 -->
+        <header>
+            <h1>Constellation Simulator</h1>
+            <p>2D / 3D 별자리 관측 시뮬레이터</p>
+        </header>
+
+        <!-- 관측 모드 선택 -->
+        <div id="mode-container">
+            <button class="mode-button active" data-mode="3d">3D 천구</button>
+            <button class="mode-button" data-mode="2d">2D 별자리 지도</button>
+        </div>
+        <!-- WebGL 캔버스 -->
         <canvas id="glCanvas"></canvas>
+
         <script src="main.js"></script>
     </body>
 </html>

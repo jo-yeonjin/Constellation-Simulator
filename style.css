@@ -1,17 +1,127 @@
-body{
-    margin: 0; /*브라우저 기본 여백 제거*/
-    overflow: hidden;
-    background-color: #050510;
-}
 
-#glCanvas{
+/* 전체 페이지 기본 설정 */
+body {
+    margin: 0;
     width: 100vw;
     height: 100vh;
+    overflow: hidden;
+
+    /* 깊은 밤하늘 배경 */
+    background-color: #02040d;
+    color: white;
+
+    font-family: Arial, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* 제목 영역 */
+header {
+    text-align: center;
+    padding: 12px 0 8px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+    color: #dceaff;
+}
+
+header p {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #899bb8;
+}
+
+/* 계절 선택 버튼 영역 */
+#season-container {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 8px 0;
+}
+
+/* 계절 선택 버튼 */
+.season-button {
+    padding: 9px 25px;
+    border: 1px solid #405477;
+    border-radius: 8px;
+
+    background-color: #101b30;
+    color: #cbd8ee;
+
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* 버튼에 마우스를 올렸을 때 */
+.season-button:hover {
+    background-color: #263c60;
+}
+
+/* 현재 선택된 계절 버튼 */
+.season-button.active {
+    background-color: #315b91;
+    border-color: #78aaff;
+    color: white;
+}
+
+/* 계절 정보 */
+#season-info {
+    margin: 5px 0 8px;
+    color: #a9c9f5;
+    font-size: 14px;
+}
+
+/* WebGL 캔버스 */
+#glCanvas {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
     display: block;
+
     cursor: grab;
     touch-action: none;
 }
 
-#glCanvas:active{
+/* 캔버스를 드래그할 때 */
+#glCanvas:active {
     cursor: grabbing;
+}
+
+/* 관측 모드 선택 영역 */
+#mode-container {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+/* 관측 모드 버튼 */
+.mode-button {
+    padding: 9px 24px;
+    border: 1px solid #405477;
+    border-radius: 8px;
+
+    background-color: #101b30;
+    color: #cbd8ee;
+
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* 마우스를 올렸을 때 */
+.mode-button:hover {
+    background-color: #263c60;
+}
+
+/* 선택된 모드 */
+.mode-button.active {
+    background-color: #315b91;
+    border-color: #78aaff;
+    color: white;
 }
