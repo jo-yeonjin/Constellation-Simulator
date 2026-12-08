@@ -139,8 +139,8 @@ const aspectLocation = gl.getUniformLocation(program, "u_aspect");
 
 // 현재 관측 모드 (기본값: 3D)
 let currentMode = "3d";
-
 // 별의 위치 데이터
+
 const starPosition = new Float32Array([
     0.0, 0.0, // 첫 번째 별
     -0.5, 0.5, // 두 번째 별
@@ -182,6 +182,13 @@ let constellation2DBrightnessBuffer;
 let constellation2DLinePositionBuffer;
 
 let constellationLinePositions2DCount = 0;
+
+// 별자리 정보 툴팁 요소
+const tooltip = document.getElementById("tooltip");
+const tooltipName = document.getElementById("tooltip-name");
+const tooltipConstellation = document.getElementById("tooltip-constellation");
+const tooltipSeason = document.getElementById("tooltip-season");
+const tooltipInfo = document.getElementById("tooltip-info");
 
 // 가로·세로 회전 uniform 위치 가져오기
 const rotationXLocation = gl.getUniformLocation(program, "u_rotationX");
@@ -597,8 +604,8 @@ function drawScene(){
 
 
 
-    // 적경과 적위를 2D 별자리 지도 좌표로 변환
-    function convertTo2D(ra, dec) {
+// 적경과 적위를 2D 별자리 지도 좌표로 변환
+function convertTo2D(ra, dec) {
 
     // 적경 40도를 지도의 시작 기준으로 설정
     // 0도 부근을 지나는 별자리의 분리를 방지
@@ -616,6 +623,100 @@ function drawScene(){
         y: y
     };
  }
+
+ // 3D 화면에서 마우스와 가장 가까운 별 찾기
+function findStarAt3D(mouseX, mouseY) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    // 마우스 위치를 캔버스 내부 좌표로 변환
+    const x = mouseX - rect.left;
+    const y = mouseY - rect.top;
+
+    let closestStar = null;
+    let closestConstellation = null;
+    let minDistance = 12;
+
+    // 모든 별자리 탐색
+    for (const [name, constellation] of Object.entries(constellationData)) {
+
+        for (const star of constellation.stars) {
+
+            // 셰이더와 동일하게 X축 회전 적용
+            const cosX = Math.cos(rotationX);
+            const sinX = Math.sin(rotationX);
+
+            const y1 = star.y * cosX - star.z * sinX;
+            const z1 = star.y * sinX + star.z * cosX;
+
+            // 셰이더와 동일하게 Y축 회전 적용
+            const cosY = Math.cos(rotationY);
+            const sinY = Math.sin(rotationY);
+
+            const x2 = star.x * cosY + z1 * sinY;
+            const z2 = -star.x * sinY + z1 * cosY;
+
+            // 천구 뒤쪽에 있는 별은 제외
+            if (z2 < 0) continue;
+
+            // 셰이더의 원근 투영 계산
+            const perspective = 2.5 / (2.5 - z2);
+            const aspect = canvas.height / canvas.width;
+
+            const screenX = x2 * perspective * 0.65 * aspect;
+            const screenY = y1 * perspective * 0.65;
+
+            // WebGL 좌표를 화면 좌표로 변환
+            const pixelX = (screenX + 1) * rect.width / 2;
+            const pixelY = (1 - screenY) * rect.height / 2;
+
+            // 마우스와 별 사이의 거리 계산
+            const distance = Math.hypot(
+                x - pixelX,
+                y - pixelY
+            );
+
+            // 가장 가까운 별 저장
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestStar = star;
+                closestConstellation = {
+                    name: name,
+                    season: constellation.season
+                };
+            }
+        }
+    }
+
+    return closestStar
+        ? { star: closestStar, constellation: closestConstellation }
+        : null;
+}
+
+ // 별 정보 툴팁 표시
+function showStarTooltip(star, constellationName, season, mouseX, mouseY) {
+
+    tooltipName.textContent = star.name || "이름 없는 별";
+
+    tooltipConstellation.textContent =
+        `별자리: ${constellationName}`;
+
+    tooltipSeason.textContent =
+        `계절: ${season}`;
+
+    tooltipInfo.textContent =
+        `적경: ${star.ra.toFixed(2)}° / 적위: ${star.dec.toFixed(2)}° / 등급: ${star.magnitude}`;
+
+    tooltip.style.left = `${mouseX + 15}px`;
+    tooltip.style.top = `${mouseY + 15}px`;
+
+    tooltip.style.display = "block";
+}
+
+// 툴팁 숨기기
+function hideTooltip() {
+    tooltip.style.display = "none";
+}
 
 
 // 마우스를 누르면 드래그 시작
@@ -651,10 +752,85 @@ canvas.addEventListener("mouseup", () => {
     isDragging = false;
 });
 
-// 캔버스 밖으로 나가면 드래그 종료
+// 캔버스 밖으로 나가면 드래그 종료 및 툴팁 숨기기
 canvas.addEventListener("mouseleave", () => {
     isDragging = false;
+    hideTooltip();
 });
+
+// 마우스를 움직이면 별 정보 확인
+canvas.addEventListener("mousemove", (event) => {
+
+    let result = null;
+
+    // 현재 모드에 따라 별 탐색
+    if (currentMode === "3d") {
+        result = findStarAt3D(event.clientX, event.clientY);
+    } else {
+        result = findStarAt2D(event.clientX, event.clientY);
+    }
+
+    // 별을 찾으면 정보 표시
+    if (result) {
+        showStarTooltip(
+            result.star,
+            result.constellation.name,
+            result.constellation.season,
+            event.pageX,
+            event.pageY
+        );
+    } else {
+        hideTooltip();
+    }
+});
+
+
+// 2D 화면에서 마우스와 가장 가까운 별 찾기
+function findStarAt2D(mouseX, mouseY) {
+
+    const rect = canvas.getBoundingClientRect();
+
+    const x = mouseX - rect.left;
+    const y = mouseY - rect.top;
+
+    let closestStar = null;
+    let closestConstellation = null;
+    let minDistance = 12;
+
+    for (const [name, constellation] of Object.entries(constellationData)) {
+
+        for (const star of constellation.stars) {
+
+            // 적경과 적위를 2D 화면 좌표로 변환
+            const position = convertTo2D(star.ra, star.dec);
+
+            const pixelX = (position.x + 1) * rect.width / 2;
+            const pixelY = (1 - position.y) * rect.height / 2;
+
+            const distance = Math.hypot(
+                x - pixelX,
+                y - pixelY
+            );
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestStar = star;
+
+                closestConstellation = {
+                    name: name,
+                    season: constellation.season
+                };
+            }
+        }
+    }
+
+    return closestStar
+        ? {
+            star: closestStar,
+            constellation: closestConstellation
+        }
+        : null;
+}
 
 function creatRandomStar(){
 

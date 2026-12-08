@@ -125,3 +125,33 @@ header p {
     border-color: #78aaff;
     color: white;
 }
+
+/* 별자리 정보 툴팁 */
+.tooltip {
+    position: absolute;
+    display: none;
+    padding: 12px 16px;
+    min-width: 180px;
+
+    background: rgba(8, 15, 35, 0.9);
+    border: 1px solid rgba(120, 170, 255, 0.5);
+    border-radius: 8px;
+
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.5;
+
+    pointer-events: none;
+    z-index: 100;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.tooltip h3 {
+    margin: 0 0 8px;
+    color: #ffe6a3;
+    font-size: 16px;
+}
+
+.tooltip p {
+    margin: 3px 0;
+}
