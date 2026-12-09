@@ -183,6 +183,29 @@ let constellation2DLinePositionBuffer;
 
 let constellationLinePositions2DCount = 0;
 
+// 랜덤 별 버퍼
+let randomPositionBuffer;
+let randomSizeBuffer;
+let randomBrightnessBuffer;
+
+// 랜덤 별 속성 위치
+let randomPositionLocation;
+let randomSizeLocation;
+let randomBrightnessLocation;
+
+let sphereLinePositionBuffer;
+
+// 별자리 렌더링 데이터
+let constellationData = {};
+
+let constellationPositions = new Float32Array(0);
+let constellationSizes = new Float32Array(0);
+let constellationBrightness = new Float32Array(0);
+let constellationLinePositions = new Float32Array(0);
+
+// 천구 선 데이터
+let sphereLinePositions = new Float32Array(0);
+
 // 별자리 정보 툴팁 요소
 const tooltip = document.getElementById("tooltip");
 const tooltipName = document.getElementById("tooltip-name");
@@ -427,11 +450,11 @@ function updateConstellationBuffers() {
 }
 
 
-// 화면 그리기
+; // 화면 그리기
 function drawScene(){
 
-    // 깊은 밤하늘 색상
-    gl.clearColor(0.003, 0.006, 0.025, 1.0);
+   // 거의 검정에 가까운 깊은 밤하늘
+    gl.clearColor(0.001, 0.002, 0.009, 1.0);
 
     // 색상 버퍼와 깊이 버퍼 초기화
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -470,9 +493,9 @@ function drawScene(){
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(false);
 
-    // 천구 표면 색상과 투명도 설정
-    gl.uniform3f(colorLocation, 0.08, 0.22, 0.38);
-    gl.uniform1f(alphaLocation, 0.25);
+    // 천구 표면을 아주 어두운 남색으로 표시
+    gl.uniform3f(colorLocation, 0.008, 0.018, 0.045);
+    gl.uniform1f(alphaLocation, 0.45);
 
     // 천구 표면 버퍼 연결
     gl.bindBuffer(gl.ARRAY_BUFFER, sphereSurfaceBuffer);
@@ -528,8 +551,8 @@ function drawScene(){
 
     gl.drawArrays(gl.POINTS, 0, randomStars.length);
 
-    // 천구의 위도·경도선을 밝은 푸른색으로 표시
-    gl.uniform3f(colorLocation, 0.3, 0.65, 0.9);
+    // 천구의 위도·경도선을어두운 청회색으로 표시
+    gl.uniform3f(colorLocation, 0.26, 0.38, 0.52);
 
     // 천구 회전값 전달
     gl.uniform1f(rotationXLocation, rotationX);
@@ -552,8 +575,8 @@ function drawScene(){
 
     // 별자리 밝기 속성 다시 활성화
     gl.enableVertexAttribArray(constellationBrightnessLocation);
-    // 별자리 연결선 그리기
-    gl.uniform3f(colorLocation, 0.95, 0.78, 0.48);
+    // 별자리 연결선을 은백색으로 표시
+    gl.uniform3f(colorLocation, 0.82, 0.86, 0.92);
 
     // 천구의 가로·세로 회전값 전달
     gl.uniform1f(rotationXLocation, rotationX);
@@ -599,7 +622,7 @@ function drawScene(){
 
     gl.drawArrays(
         gl.POINTS, 0, constellationSizes.length
-    );  
+    );
 }
 
 
@@ -888,79 +911,49 @@ for(let i = 0; i < randomStars.length; i++){
     randomStarBrightness[i] = randomStars[i].brightness;
 }
 
-const constellationStars = [];
-const constellationLines = [];
 
-let constellationLinePositions = new Float32Array(0);
-
-for(let i = 0; i < constellationLines.length; i++){
-    const starIndex = constellationLines[i];
-
-    constellationLinePositions[i * 2] = constellationStars[starIndex].x;
-    constellationLinePositions[i * 2 + 1] = constellationStars[starIndex].y;
-}
-
-let constellationPositions = new Float32Array(0);
-let constellationSizes = new Float32Array(0);
-let constellationBrightness = new Float32Array(0);
-
-// 별자리 데이터 변환
-for(let i = 0; i < constellationStars.length; i++){
-    constellationPositions[i * 2] = constellationStars[i].x;
-    constellationPositions[i * 2 + 1] = constellationStars[i].y;
-    constellationSizes[i] = constellationStars[i].size;
-    constellationBrightness[i] = constellationStars[i].brightness;
-}
 
 // 랜덤 별 위치 버퍼 생성
-const randomPositionBuffer = gl.createBuffer();
+randomPositionBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, randomStarPositions, gl.STATIC_DRAW);
 
-const randomPositionLocation = gl.getAttribLocation(program, "a_position");
+randomPositionLocation = gl.getAttribLocation(program, "a_position");
 gl.enableVertexAttribArray(randomPositionLocation);
 gl.vertexAttribPointer(randomPositionLocation, 3, gl.FLOAT, false, 0, 0);
 
 // 랜덤 별 크기 버퍼 생성
-const randomSizeBuffer = gl.createBuffer();
+randomSizeBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, randomSizeBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, randomStarSizes, gl.STATIC_DRAW);
 
-const randomSizeLocation = gl.getAttribLocation(program, "a_size");
+randomSizeLocation = gl.getAttribLocation(program, "a_size");
 gl.enableVertexAttribArray(randomSizeLocation);
 gl.vertexAttribPointer(randomSizeLocation, 1, gl.FLOAT, false, 0, 0);
 
 // 랜덤 별 밝기 버퍼 생성
-const randomBrightnessBuffer = gl.createBuffer();
+randomBrightnessBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, randomBrightnessBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, randomStarBrightness, gl.STATIC_DRAW);
 
-const randomBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
+randomBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
 gl.enableVertexAttribArray(randomBrightnessLocation);
 gl.vertexAttribPointer(randomBrightnessLocation, 1, gl.FLOAT, false, 0, 0);
 
 // 별자리 위치 버퍼 생성
 const constellationPositionBuffer = gl.createBuffer();
 const constellationPositionLocation = gl.getAttribLocation(program, "a_position");
-gl.enableVertexAttribArray(randomPositionLocation);
 
 // 별자리 크기 버퍼 생성
 const constellationSizeBuffer = gl.createBuffer();
 const constellationSizeLocation = gl.getAttribLocation(program, "a_size");
-gl.enableVertexAttribArray(constellationSizeLocation);
-
 
 // 별자리 밝기 버퍼 생성
 const constellationBrightnessBuffer = gl.createBuffer();
 const constellationBrightnessLocation = gl.getAttribLocation(program, "a_brightness");
-gl.enableVertexAttribArray(constellationBrightnessLocation);
-
 
 // 별자리 선 위치 버퍼 생성
 const constellationLinePositionBuffer = gl.createBuffer();
-
-// 천구의 위도·경도선 버퍼 생성
-const sphereLinePositionBuffer = gl.createBuffer();
 
 // 깊이 처리를 위한 구 표면 삼각형 생성
 function createSphereSurface() {
@@ -1014,8 +1007,8 @@ function createSphereLines() {
 
     const positions = [];
 
-    // 구의 크기
-    const radius = 1.0;
+    // 구의 크기보다 조금 크게 설정해 표면과 겹치는 현상 방지
+    const radius = 1.003;
 
     // 원 하나를 구성하는 선분 개수
     const segments = 48;
@@ -1069,23 +1062,14 @@ function createSphereLines() {
     return new Float32Array(positions);
 }
 
-// 천구 선 데이터 생성
-const sphereLinePositions = createSphereLines();
-
-// GPU 버퍼에 천구 선 데이터 전달
-gl.bindBuffer(gl.ARRAY_BUFFER, sphereLinePositionBuffer);
-gl.bufferData(
-    gl.ARRAY_BUFFER,
-    sphereLinePositions,
-    gl.STATIC_DRAW
-);
-
 // 구 표면 정점 데이터 생성
 const sphereSurfacePositions = createSphereSurface();
 
 // 구 표면 버퍼 생성
 const sphereSurfaceBuffer = gl.createBuffer();
+sphereLinePositionBuffer = gl.createBuffer();
 
+// 구 표면 데이터 저장
 gl.bindBuffer(gl.ARRAY_BUFFER, sphereSurfaceBuffer);
 gl.bufferData(
     gl.ARRAY_BUFFER,
@@ -1093,22 +1077,25 @@ gl.bufferData(
     gl.STATIC_DRAW
 );
 
+// 천구 선 데이터 생성
+sphereLinePositions = createSphereLines();
+
+// 천구 선 버퍼에 데이터 저장
+gl.bindBuffer(gl.ARRAY_BUFFER, sphereLinePositionBuffer);
+gl.bufferData(
+    gl.ARRAY_BUFFER,
+    sphereLinePositions,
+    gl.STATIC_DRAW
+);
+
 // 화면 크기가 변경될 때 Canvas 크기도 변경
 window.addEventListener("resize", resizeCanvas);
-
-// 초기 화면 출력
-resizeCanvas();
-
-// 3D 좌표로 변환된 별자리 데이터를 저장할 변수
-let constellationData = {};
-
-
 
 // 2D 별자리 지도 그리기
 function draw2DScene() {
 
     // 화면 초기화
-    gl.clearColor(0.003, 0.006, 0.025, 1.0);
+    gl.clearColor(0.001, 0.002, 0.009, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     // 2D에서는 깊이 검사와 천구 회전을 사용하지 않음
@@ -1122,9 +1109,35 @@ function draw2DScene() {
     // 불투명하게 표시
     gl.uniform1f(alphaLocation, 1.0);
 
-    // 별자리 연결선 그리기
-    gl.uniform3f(colorLocation, 0.95, 0.78, 0.48);
+    // 랜덤 배경 별 그리기
+    gl.uniform3f(colorLocation, 1.0, 1.0, 1.0);
 
+    // 랜덤 별 위치 연결
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomPositionBuffer);
+    gl.vertexAttribPointer(
+    randomPositionLocation, 3, gl.FLOAT, false, 0, 0
+    );
+    gl.enableVertexAttribArray(randomPositionLocation);
+
+    // 랜덤 별 크기 연결
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomSizeBuffer);
+    gl.vertexAttribPointer(
+    randomSizeLocation, 1, gl.FLOAT, false, 0, 0
+    );
+    gl.enableVertexAttribArray(randomSizeLocation);
+
+    // 랜덤 별 밝기 연결
+    gl.bindBuffer(gl.ARRAY_BUFFER, randomBrightnessBuffer);
+    gl.vertexAttribPointer(
+    randomBrightnessLocation, 1, gl.FLOAT, false, 0, 0
+    );
+    gl.enableVertexAttribArray(randomBrightnessLocation);
+
+    // 랜덤 별 표시
+    gl.drawArrays(gl.POINTS, 0, randomStars.length);
+
+    // 별자리 연결선을 은백색으로 표시
+    gl.uniform3f(colorLocation, 0.82, 0.86, 0.92);
     gl.bindBuffer(gl.ARRAY_BUFFER, constellation2DLinePositionBuffer);
 
     gl.vertexAttribPointer(
@@ -1291,7 +1304,8 @@ async function loadStarData(){
     // 별자리 데이터를 WebGL 버퍼에 저장
     updateConstellationBuffers();
 
-    drawScene();
+    // 데이터 로드가 끝난 뒤 화면 크기 설정 및 출력
+    resizeCanvas();
 
     } catch (error) {
         console.error("별 데이터 로드 중 오류 발생:", error);
