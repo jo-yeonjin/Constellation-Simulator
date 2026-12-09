@@ -42,9 +42,6 @@ const vertexShaderSource = `
         float x2 = a_position.x * cosY + z1 * sinY;
         float z2 = -a_position.x * sinY + z1 * cosY;
 
-        // 회전된 3D 좌표
-        vec3 rotatedPosition = vec3(x2, y1, z2);
-
         // 원근감 적용
         float distance = 2.5;
         float perspective = distance / (distance - z2);
@@ -294,7 +291,12 @@ function resizeCanvas(){
     // WebGL이 그릴 화면 영역 설정
     gl.viewport(0, 0, canvas.width, canvas.height);
 
-    drawScene();
+    // 현재 모드에 맞게 화면 다시 그리기
+    if (currentMode === "3d") {
+        drawScene();
+    } else {
+        draw2DScene();
+    }
 }
 
 
@@ -396,7 +398,6 @@ function updateConstellationBuffers() {
             }
         }
 
-        console.log(`${name} 별자리 데이터 추가 완료`);
     }
 
     // 3D 배열을 Float32Array로 변환
@@ -442,15 +443,8 @@ function updateConstellationBuffers() {
     // 2D 연결선 정점 개수 저장
     constellationLinePositions2DCount = linePositions2D.length / 3;
 
-    // 데이터 개수 확인
-    console.log("전체 별자리 데이터 처리 완료");
-    console.log("별자리 별 개수:", constellationSizes.length);
-    console.log("3D 연결선 개수:", constellationLinePositions.length / 6);
-    console.log("2D 연결선 정점 개수:", constellationLinePositions2DCount);
 }
-
-
-; // 화면 그리기
+// 화면 그리기
 function drawScene(){
 
    // 거의 검정에 가까운 깊은 밤하늘
@@ -755,8 +749,6 @@ canvas.addEventListener("mousedown", (event) => {
 canvas.addEventListener("mousemove", (event) => {
 
     if (!isDragging || currentMode !== "3d") return;
-
-    console.log("드래그 중", currentMode);
 
     const deltaX = event.clientX - previousMouseX;
     const deltaY = event.clientY - previousMouseY;
@@ -1102,7 +1094,7 @@ function draw2DScene() {
     gl.disable(gl.DEPTH_TEST);
 
     // 2D 화면 비율 설정
-    gl.uniform1f(aspectLocation, 1.0);
+    gl.uniform1f(aspectLocation, canvas.height / canvas.width);
     gl.uniform1f(rotationXLocation, 0.0);
     gl.uniform1f(rotationYLocation, 0.0);
 
@@ -1286,20 +1278,7 @@ async function loadStarData(){
             line.map(hip => stars3DMap.get(Number(hip)))
         )
     };
-
-
-    // 변환 결과 확인
-    console.log(`${name} 3D 좌표:`, stars3D);
-
-    // 연결 결과 확인
-    console.log(
-        `${name}: ${matchedStars.length} / ${hipIds.length}개 별 연결`,
-        matchedStars
-    );
     }
-
-    // 모든 별자리 데이터 저장 완료
-    console.log("렌더링용 별자리 데이터:", constellationData);
 
     // 별자리 데이터를 WebGL 버퍼에 저장
     updateConstellationBuffers();
