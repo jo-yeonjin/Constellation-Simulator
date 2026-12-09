@@ -876,8 +876,8 @@ function creatRandomStar(){
 // 랜덤 별들을 저장할 배열
 const randomStars = [];
 
-// 랜덤 별 300개 생성
-for(let i = 0; i < 300; i++){
+// 랜덤 별 600개 생성
+for(let i = 0; i < 600; i++){
     // 랜덤 별 생성
     
     const star = creatRandomStar();
